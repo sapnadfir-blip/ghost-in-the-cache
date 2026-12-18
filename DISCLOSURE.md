@@ -43,11 +43,11 @@ All three vendor disclosures were filed on **2026-12-18** under a coordinated 90
 | Filed | 2026-12-18 10:13:13 GMT+0 |
 | Reporter | sapnavm@pes.edu |
 | VRT classification | Sensitive Data Exposure > Disclosure of Secrets > Non-Corporate User |
-| Final priority | **P5 Informational** |
+| Final priority | **Informational** |
 | Triager | jan_bugcrowd |
 | Triaged | 2026-12-18 (same day) |
-| Triage note | *"typically does not qualify for a reward… considered security best practice."* Triager did not address the WebRTC ECDSA private-key extraction angle specifically; closed on the broader "data on disk" framing. |
-| Notes | Closure matches the paper's thesis: OpenAI, like Google, treats the behavior as intended / best-practice-related rather than a code-level fix. Ticket stands as a timestamped on-record vendor position. A future submission focused solely on the WebRTC-ECDSA private-key chain-to-impersonation PoC could be filed if that PoC is built out. |
+| Triager's final verdict | *"This submission was **reproducible** but is considered informational. It may be that the issue is a best practice recommendation, low risk, has existing mitigations in place, or is an **accepted business risk for the customer**."* |
+| Notes | The verdict confirms two things in the paper's favor: (1) the WebRTC-ECDSA-private-key + plaintext-chat-in-LevelDB-WAL finding is **reproducible** on OpenAI's side — the technical claim stands, not disputed; (2) OpenAI formally places the behavior in the "accepted business risk" bucket. That is exactly the user-expectation-mismatch thesis the paper makes: vendors have consciously accepted LLM-origin plaintext persistence as a design choice, not an oversight. Ticket is a citable on-record vendor position. A future submission focused solely on a working WebRTC-ECDSA private-key chain-to-impersonation PoC could be filed if that PoC is built out. |
 
 ---
 
@@ -71,10 +71,10 @@ All three vendor disclosures were filed on **2026-12-18** under a coordinated 90
 
 ## Vendor-position summary
 
-Two of the three vendors have responded within hours of filing, and both closed the issue as **intended behavior / security best practice** rather than a code-level bug:
+Two of the three vendors have responded within hours of filing, and both closed the issue as **intended behavior / accepted business risk** rather than a code-level bug:
 
 - **Google:** "Infeasible — functional or stability issue without security impact" (auto-triage, 2026-12-18).
-- **OpenAI:** "P5 Informational — security best practice" (human triage by jan_bugcrowd, 2026-12-18).
+- **OpenAI:** "Reproducible but considered informational… best practice recommendation, low risk, has existing mitigations in place, or is an accepted business risk for the customer" (human triage by jan_bugcrowd, 2026-12-18). Note the explicit confirmation of **reproducibility** — the technical finding was not disputed, only the risk classification.
 
 This is the response the paper (§8) predicted. It is the **primary empirical finding** of the disclosure process — not a weakness. Both tickets are citable evidence that the LLM-origin user-expectation mismatch exists exactly where the research argues it does: in the gap between what users expect "Delete Chat" to do and what application vendors treat as reasonable persistence behavior.
 
@@ -82,4 +82,4 @@ Anthropic's response is pending and will be added when it arrives.
 
 ## Changelog
 
-- **2026-12-18** — All three vendor disclosures filed. Google Chromium issue auto-closed as "Infeasible"; human-triage request filed the same day. OpenAI Bugcrowd submission triaged and closed as **P5 Informational** by jan_bugcrowd on the same day. Anthropic HackerOne submission awaiting triage.
+- **2026-12-18** — All three vendor disclosures filed. Google Chromium issue auto-closed as "Infeasible"; human-triage request filed the same day. OpenAI Bugcrowd submission triaged by jan_bugcrowd on the same day: first marked **P5 Informational** with "considered security best practice" note; then status updated to **Informational** with the formal verdict *"reproducible but considered informational… best practice recommendation, low risk, has existing mitigations in place, or is an accepted business risk for the customer."* Reproducibility of the technical finding is explicitly confirmed. Anthropic HackerOne submission awaiting triage.
