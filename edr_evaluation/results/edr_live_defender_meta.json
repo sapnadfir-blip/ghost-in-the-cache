@@ -1,0 +1,40 @@
+﻿{
+    "host_os":  "Windows-10-10.0.26300-SP0",
+    "host_python":  "3.10.4",
+    "defender_state":  {
+                           "AMEngineVersion":  "1.1.26110.10",
+                           "AMProductVersion":  "4.18.26110.10",
+                           "AntivirusSignatureVersion":  "1.467.52.0",
+                           "RealTimeProtectionEnabled":  true,
+                           "BehaviorMonitorEnabled":  true,
+                           "IoavProtectionEnabled":  true,
+                           "NISEnabled":  true
+                       },
+    "trials":  10,
+    "post_wait_s":  60,
+    "dataset_size":  7,
+    "window_start_utc":  "2026-12-18T10:37:57.352220+00:00",
+    "window_end_utc":  "2026-12-18T10:38:57.474527+00:00",
+    "defender_event_counts":  {
+                                  "scan_started":  0,
+                                  "scan_completed":  0,
+                                  "malware_detected":  0,
+                                  "malware_action_taken":  0,
+                                  "suspicious_behavior":  0,
+                                  "detection":  0,
+                                  "action_taken":  0,
+                                  "realtime_protection_disabled":  0,
+                                  "realtime_protection_feature_configured":  0,
+                                  "configuration_changed":  0,
+                                  "other":  0,
+                                  "total":  0,
+                                  "alerts":  0
+                              },
+    "defender_events_raw":  [
+
+                            ],
+    "defender_threat_detections_since_start":  [
+
+                                               ],
+    "sanity_check":  "experiment_edr_sanity.py confirms detection pipeline works (EICAR -\u003e Event 1116) on this host"
+}

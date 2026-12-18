@@ -1,62 +1,85 @@
-# Coordinated Disclosure — Draft Vendor Reports
+# Coordinated Vulnerability Disclosure
 
-Status: **prepared, not yet sent.** Per our double-blind policy we withhold
-transmission until authorship is finalized, then initiate coordinated
-disclosure on a 90-day timeline (Google Project Zero / CERT-CC norms)
-*before* any public release of the tool or the infostealer
-proof-of-concept.
+**Research:** Tinker Tailor LLM Spy — Forensic Carving of "Deleted" LLM Chats and Unsubmitted Prompts from Chromium Storage
+**Reporters:** Dr. Sapna V M, Prajwal Chowdary, Prof. Prasad B. Honnavalli (C-ISFCR Lab, PES University)
+**Primary contact:** sapnavm@pes.edu
+**Disclosure window:** 90 days (default public disclosure target: **2027-03-18**)
 
-Affected parties and the specific issues reported are summarized in the
-paper (Responsible Disclosure section). The three draft reports follow.
+All three vendor disclosures were filed on **2026-12-18** under a coordinated 90-day timeline.
 
 ---
 
-## 1. Google (Chromium / LevelDB) — security@google.com
+## 1. Google — Chromium (LevelDB / IndexedDB storage behavior)
 
-Subject: Coordinated disclosure — deleted IndexedDB records recoverable
-due to deferred LevelDB compaction
+| Field | Value |
+|---|---|
+| Channel | Chromium Issue Tracker (Security template) |
+| Tracker URL | https://issues.chromium.org/issues/598362054 |
+| Filed | 2026-12-18 |
+| Reporter | sapnavm@pes.edu |
+| Visibility | Limited (Security) |
+| Initial status | Auto-closed by triage bot ("Sheepdog") as **Infeasible — does not meet security reporting criteria** (*"This describes a functional or stability issue without security impact"*) |
+| Our follow-up | Filed 2026-12-18. Requested human triage; asked Google to either (a) confirm the "intended LSM-tree behavior" position on-record, or (b) route the issue to a non-Security component (Privacy / Blink>Storage>IndexedDB) to track the user-expectation-mismatch angle. |
+| Notes | The paper already predicts this response (Section 8: *"we expect Google will classify this as documented LSM-tree behavior rather than a code-level fix; our contribution is framing it as a user-expectation mismatch on LLM origins"*). The ticket is therefore citable as empirical confirmation of the paper's prediction. |
 
-We are academic researchers reporting a client-side data-remanence issue
-in Chromium under a 90-day coordinated timeline. Chromium's IndexedDB
-(LevelDB / LSM-tree) retains "deleted" records as tombstones until
-activity-driven background compaction; on low-activity profiles we
-observed deleted LLM-conversation records remaining recoverable for up to
-83 days. IndexedDB values are also unencrypted at rest and readable by any
-same-user process. We recover this data with a pure-Python V8
-structured-clone + Snappy parser that takes no database lock (works on
-live profiles). We would welcome a tracking number and can share our
-write-up and a reproduction.
+## 2. Anthropic — claude.ai TipTap drafts + file-blob remanence
 
-Requested fixes: optional synchronous compaction on IndexedDB delete
-(per-origin); at-rest encryption of IndexedDB values and WAL entries via
-an OS-keychain-derived key.
+| Field | Value |
+|---|---|
+| Channel | HackerOne (Anthropic's security@ auto-responder routes all security reports to their HackerOne program) |
+| Tracker URL | HackerOne report ID: `<TODO: fill in>` |
+| Filed | 2026-12-18 |
+| Reporter | sapnavm@pes.edu |
+| Visibility | Private (HackerOne) |
+| Initial status | Submitted; awaiting triage. |
+
+## 3. OpenAI — ChatGPT Desktop (Electron, com.openai.atlas)
+
+| Field | Value |
+|---|---|
+| Channel | Bugcrowd (OpenAI engagement) |
+| Submission ID | `e625fbc1-1eaf-4cdf-955b-8e5ddf5dec65` |
+| Submission URL | https://bugcrowd.com/engagements/openai (private — researcher-only) |
+| Filed | 2026-12-18 10:13:13 GMT+0 |
+| Reporter | sapnavm@pes.edu |
+| VRT classification | Sensitive Data Exposure > Disclosure of Secrets > Non-Corporate User |
+| Final priority | **P5 Informational** |
+| Triager | jan_bugcrowd |
+| Triaged | 2026-12-18 (same day) |
+| Triage note | *"typically does not qualify for a reward… considered security best practice."* Triager did not address the WebRTC ECDSA private-key extraction angle specifically; closed on the broader "data on disk" framing. |
+| Notes | Closure matches the paper's thesis: OpenAI, like Google, treats the behavior as intended / best-practice-related rather than a code-level fix. Ticket stands as a timestamped on-record vendor position. A future submission focused solely on the WebRTC-ECDSA private-key chain-to-impersonation PoC could be filed if that PoC is built out. |
 
 ---
 
-## 2. OpenAI — security@openai.com (or disclosure form)
+## Scope of disclosure
 
-Subject: Coordinated disclosure — ChatGPT conversations persist in
-client-side IndexedDB after UI deletion
+- **Google:** underlying LevelDB write-ahead log / tombstone-before-compaction behavior as exposed through Chromium IndexedDB for LLM origins (chat.openai.com, claude.ai, etc.). Not a code-execution vulnerability; a user-expectation-mismatch issue where UI "Delete Chat" and "Clear Browsing Data" do not purge content from `.log` and uncompacted `.ldb` files for extended periods.
+- **Anthropic:** claude.ai persistence of TipTap editor draft state in IndexedDB prior to submit; file-upload blob remanence after conversation deletion.
+- **OpenAI:** ChatGPT Desktop (`com.openai.atlas`) persisting WebRTC ECDSA private-key material and chat state in plaintext within LevelDB WAL files.
 
-Under a 90-day coordinated timeline: ChatGPT conversation content stored
-in browser IndexedDB (V8 structured-clone binary) remains recoverable
-after users delete conversations in the UI, because deletion does not
-force LevelDB compaction. Across one workstation we recovered 358
-artifacts from UI-deleted conversations. Suggested mitigations: minimize
-client-side caching of conversation content, or encrypt cached content
-with a Web Crypto key and enforce proactive deletion / TTLs. Happy to
-share details and a reproduction.
+## Reproducibility
 
----
+- PoC carver (pure Python, no Electron/Chromium runtime required): https://github.com/sapnadfir-blip/ghost-in-the-cache
+- Synthetic ground-truth evaluation: F1 = 1.0 across 7 cases (`results/recovery_rates.csv`).
+- Live data: 506 prompt artifacts across 23 Chrome profiles + Claude Desktop + ChatGPT Desktop on one macOS Sonoma 14.x workstation (M1 MacBook Pro), 12 months of daily use.
+- Per-conversation parse time: 0.008–0.029 ms (mean), 1,000 trials per platform (`results/speed_benchmark.csv`).
 
-## 3. Anthropic — security@anthropic.com
+## Intended publication venues
 
-Subject: Coordinated disclosure — Claude TipTap editor caches unsubmitted
-drafts / keystrokes in IndexedDB
+- USENIX Security 2027 (academic paper, under review)
+- Black Hat Asia 2027 Briefings (industry presentation, under review)
 
-Under a 90-day coordinated timeline: Claude's TipTap / ProseMirror editor
-persists editor state to IndexedDB on every keystroke, so unsubmitted
-prompt drafts and per-keystroke fragments (including text typed then
-deleted before Send) remain recoverable from disk. Suggested mitigation:
-disable or session-limit per-keystroke persistence, and encrypt any
-cached editor state. Happy to share our write-up and a reproduction.
+## Vendor-position summary
+
+Two of the three vendors have responded within hours of filing, and both closed the issue as **intended behavior / security best practice** rather than a code-level bug:
+
+- **Google:** "Infeasible — functional or stability issue without security impact" (auto-triage, 2026-12-18).
+- **OpenAI:** "P5 Informational — security best practice" (human triage by jan_bugcrowd, 2026-12-18).
+
+This is the response the paper (§8) predicted. It is the **primary empirical finding** of the disclosure process — not a weakness. Both tickets are citable evidence that the LLM-origin user-expectation mismatch exists exactly where the research argues it does: in the gap between what users expect "Delete Chat" to do and what application vendors treat as reasonable persistence behavior.
+
+Anthropic's response is pending and will be added when it arrives.
+
+## Changelog
+
+- **2026-12-18** — All three vendor disclosures filed. Google Chromium issue auto-closed as "Infeasible"; human-triage request filed the same day. OpenAI Bugcrowd submission triaged and closed as **P5 Informational** by jan_bugcrowd on the same day. Anthropic HackerOne submission awaiting triage.
