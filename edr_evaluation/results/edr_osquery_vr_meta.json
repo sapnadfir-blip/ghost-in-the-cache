@@ -1,0 +1,57 @@
+﻿{
+  "host_os": "Windows-10-10.0.26300-SP0",
+  "host_python": "3.10.4",
+  "trials": 10,
+  "dataset_size": 7,
+  "carver_pid": 12544,
+  "window_start_utc": "2026-12-18T13:53:06.001413+00:00",
+  "window_end_utc": "2026-12-18T13:53:12.943434+00:00",
+  "osquery_version": [
+    {
+      "version": "5.24.1"
+    }
+  ],
+  "velociraptor_version_banner": [
+    "name: Velociraptor",
+    "version: 0.77.5",
+    "commit: 2d9912f48"
+  ],
+  "velociraptor_info": [
+    {
+      "OS": "windows",
+      "Platform": "Microsoft Windows 11 Pro",
+      "Hostname": "REDACTED-HOSTNAME"
+    }
+  ],
+  "osquery_results": {
+    "processes_match_pid": 1,
+    "process_open_sockets_match_pid": 0,
+    "listening_ports_match_pid": 0,
+    "process_open_files_match_pid": 0,
+    "startup_items_total_count": 24,
+    "autoexec_total_count": 1430,
+    "processes_rows": [
+      {
+        "cmdline": "\"C:\\Program Files\\Python310\\python.exe\" -m evaluation.experiment_edr_osquery_vr --trials 10",
+        "name": "python.exe",
+        "path": "C:\\Program Files\\Python310\\python.exe",
+        "pid": "12544"
+      }
+    ],
+    "sockets_rows": [],
+    "listening_rows": []
+  },
+  "velociraptor_results": {
+    "pslist_match_pid": 1,
+    "netstat_match_pid": 0,
+    "pslist_rows": [
+      {
+        "Pid": 12544,
+        "Name": "python.exe",
+        "CommandLine": "\"C:\\Program Files\\Python310\\python.exe\" -m evaluation.experiment_edr_osquery_vr --trials 10",
+        "Exe": "C:\\Program Files\\Python310\\python.exe"
+      }
+    ],
+    "netstat_rows": []
+  }
+}
